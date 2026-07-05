@@ -1,0 +1,29 @@
+services:
+  db:
+    image: postgres:16-alpine
+    container_name: face-recognition-db
+    environment:
+      POSTGRES_DB: face_recognition
+      POSTGRES_USER: mavy
+      POSTGRES_PASSWORD: mavy
+    ports:
+      - "5433:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+
+  api:
+    build: .
+    container_name: face-recognition-api
+    ports:
+      - "8000:8000"
+    environment:
+      FACE_RECOGNITION_DB: "postgresql://mavy:mavy@db:5432/face_recognition"
+    depends_on:
+      - db
+    volumes:
+      - insightface_models:/root/.insightface
+    restart: unless-stopped
+
+volumes:
+  pgdata:
+  insightface_models:
